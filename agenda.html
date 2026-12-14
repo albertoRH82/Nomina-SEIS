@@ -37,6 +37,9 @@ button{cursor:pointer}
 :root[data-embed] .tabs button[aria-selected=true]{background:var(--e-navy);color:var(--e-gold)}
 :root[data-embed] .seg input:checked+span{background:var(--e-navy);border-color:var(--e-navy);color:var(--e-gold)}
 </style>
+<style>.allrow{justify-content:space-between;align-items:center}.phn{white-space:nowrap}#allTogT{display:none!important}.tsum{display:none!important}.tot{margin-right:auto;display:grid;line-height:1.25;text-align:left}.tot b{font-size:16px;line-height:1.25}.allrow:has(#totT:not(.hide)){align-items:flex-start}.allrow:has(#totT:not(.hide)) #allTog{height:auto;line-height:1.25;font-size:16px;padding-top:0;padding-bottom:0}.tot small{color:var(--mut);font-size:12px}.cd b.apo{color:#e8590c!important}:root[data-theme=dark] .cd b.apo{color:#ff922b!important}li.jub .cd b.apo{color:#e8590c!important;opacity:1}:root[data-theme=dark] li.jub .cd b.apo{color:#e8590c!important}
+.lk{display:inline-flex;align-items:center;gap:6px;margin-right:auto!important;margin-left:0!important}.lk svg{width:18px;height:18px}.lk[aria-pressed=false]{color:var(--ink)!important}main.locked .grip{visibility:hidden}</style>
+<style>:root[data-embed] .top{display:none}:root[data-embed] .tools{margin-top:0}:root[data-embed] header{display:none}:root[data-embed] main{padding-top:0}:root[data-embed] .allrow{margin-top:16px}</style>
 </head>
 <body>
 <style>
@@ -106,7 +109,7 @@ li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px sol
   <p class="note" id="nA" hidden></p>
   <p class="note hide" id="nJ" hidden></p>
   <p class="note hide" id="nT" hidden></p>
-  <div class="allrow"><button class="ren" id="allTog" type="button">Abrir todos</button></div>
+  <div class="allrow"><button class="ren lk" id="lock" type="button" aria-label="Bloquear o desbloquear mover contactos"></button><span id="totT" class="tot hide"></span><button class="ren" id="allTog" type="button">Abrir todos</button></div>
   <div id="list"></div>
   <div id="turnos" class="hide"></div>
   <div id="jub" class="hide"></div>
@@ -133,6 +136,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
 .col input{width:64px;padding:2px}
 .tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
 li.jub .cd,li.jub .cd b:not(.ind),li.jub .grip{color:inherit;opacity:.85}
+
 </style>
   <nav class="tabs" role="tablist"><button role="tab" id="tA" data-tab="agenda">Agenda</button><button role="tab" id="tT" data-tab="turnos">Turnos</button><button role="tab" id="tJ" data-tab="jubilados">Jubilados</button></nav>
 
@@ -143,7 +147,7 @@ li.jub .cd,li.jub .cd b:not(.ind),li.jub .grip{color:inherit;opacity:.85}
     <label>Código<input id="fc"></label>
     <label>Indicativo<input id="fi"></label>
   </div>
-  <label>Teléfono<input id="ft" type="tel" inputmode="tel" required></label>
+  <div class="row"><label>Teléfono<input id="ft" type="tel" inputmode="tel" required></label><label>Apodo<input id="fa" autocomplete="off"></label></div>
   <label>Grupo<select id="fg"></select></label>
   <fieldset style="border:0;padding:0;margin:0"><legend class="cd" style="padding:0;margin-bottom:4px">Turno</legend><div class="seg"><label><input type="radio" name="turno" value=""><span>Sin turno</span></label><label><input type="radio" name="turno" value="A"><span>A</span></label><label><input type="radio" name="turno" value="B"><span>B</span></label><label><input type="radio" name="turno" value="C"><span>C</span></label><label><input type="radio" name="turno" value="D"><span>D</span></label><label><input type="radio" name="turno" value="E"><span>E</span></label></div></fieldset>
   <div class="jb"><label class="chk"><input type="checkbox" id="fj"> Jubilado</label><label class="col" id="fcolw">Color de todos los jubilados<input type="color" id="fcol" value="#ffe08a"></label></div>
@@ -204,6 +208,7 @@ li.jub .cd,li.jub .cd b:not(.ind),li.jub .grip{color:inherit;opacity:.85}
 {
 const ORIG=[{"nombre": "Oficial", "items": [{"codigo": "JOO", "indicativo": "", "nombre": "Francisco Gómez Ávalos", "telefono": "629619072"}]}, {"nombre": "Suboficiales", "items": [{"codigo": "SB01", "indicativo": "", "nombre": "Antonio Ros Esteban", "telefono": "649496976"}, {"codigo": "SB02", "indicativo": "C-17", "nombre": "Carlos E. Bazar Ferrero", "telefono": "600439536"}]}, {"nombre": "Sargentos", "items": [{"codigo": "S01", "indicativo": "S-06", "nombre": "Antonio Balanza Dóvalo", "telefono": "616651983"}, {"codigo": "S02", "indicativo": "S-07", "nombre": "Ángel José Conesa Díaz", "telefono": "630137267"}, {"codigo": "S03", "indicativo": "", "nombre": "Miguel López Soler Espiauba", "telefono": "646720243"}, {"codigo": "S04", "indicativo": "", "nombre": "Fco. Javier Vivo Parra", "telefono": "605018316"}, {"codigo": "S05", "indicativo": "", "nombre": "Manuel Bernal Cervantes", "telefono": "699550639"}, {"codigo": "S06", "indicativo": "", "nombre": "Modesto J. Torres Rodríguez", "telefono": "659902638"}]}, {"nombre": "Cabos", "items": [{"codigo": "C01", "indicativo": "C-04", "nombre": "Pablo Rondón Escudero", "telefono": "638856604"}, {"codigo": "C02", "indicativo": "C-06", "nombre": "Fco. Tomás Bernal Agüera (Benjamín)", "telefono": "609619444"}, {"codigo": "C03", "indicativo": "C-13", "nombre": "Juan Antonio Aznar García", "telefono": "661355367"}, {"codigo": "C04", "indicativo": "C-14", "nombre": "Fernando Navarro Bleda", "telefono": "600631302"}, {"codigo": "C05", "indicativo": "", "nombre": "Diego Conesa Martínez", "telefono": "670255072"}, {"codigo": "C06", "indicativo": "", "nombre": "Fco. Javier Ortas Cayuela", "telefono": "646246465"}, {"codigo": "C07", "indicativo": "", "nombre": "Fco. Javier López Motilla", "telefono": "634473227"}, {"codigo": "C08", "indicativo": "", "nombre": "Diego Alejandro Padilla Abellán", "telefono": "686191728"}, {"codigo": "C09", "indicativo": "", "nombre": "Fernando Vidal García", "telefono": "659116430"}, {"codigo": "B201", "indicativo": "", "nombre": "Marcos Pividal Martos", "telefono": "649509040"}]}, {"nombre": "Control", "items": [{"codigo": "B125", "indicativo": "", "nombre": "Timoteo Socolí Sánchez", "telefono": "616372399"}, {"codigo": "B215", "indicativo": "", "nombre": "Salvador Espín Reche", "telefono": "649404132"}, {"codigo": "B301", "indicativo": "", "nombre": "Victoriano Martínez Carrasco", "telefono": "649471523"}, {"codigo": "B302", "indicativo": "", "nombre": "Carmelo Hernández García", "telefono": "649936808"}, {"codigo": "B309", "indicativo": "", "nombre": "Salvador Pérez García", "telefono": "633330113"}, {"codigo": "B315", "indicativo": "", "nombre": "José S. Martínez Bernal (Koali)", "telefono": "676373108"}, {"codigo": "B405", "indicativo": "", "nombre": "Ginés Vergara Usea", "telefono": "606767681"}, {"codigo": "B414", "indicativo": "", "nombre": "J. Nicolás Martínez Ramírez (Nico)", "telefono": "600473971"}, {"codigo": "B416", "indicativo": "", "nombre": "Luís Parapar Zapata", "telefono": "629673515"}, {"codigo": "B419", "indicativo": "", "nombre": "Pedro J. Louzán Martínez", "telefono": "602217550"}]}, {"nombre": "Conductores", "items": [{"codigo": "BC207", "indicativo": "BC-15", "nombre": "Francisco Romero Clares", "telefono": "646445788"}, {"codigo": "BC221", "indicativo": "BC-28", "nombre": "José Mariano Conesa Díaz", "telefono": "639293063"}, {"codigo": "BC303", "indicativo": "BC-33", "nombre": "Alfonso Martínez Zanón (Tato)", "telefono": "636825294"}, {"codigo": "BC312", "indicativo": "BC-42", "nombre": "Domingo Hernández Ojados (Mimi)", "telefono": "629198461"}, {"codigo": "BC319", "indicativo": "BC-49", "nombre": "Pedro J. Latorre Carrión", "telefono": "618812080"}, {"codigo": "BC320", "indicativo": "BC-50", "nombre": "Juan Ignacio Teva Sánchez", "telefono": "607358822"}, {"codigo": "BC415", "indicativo": "BC-70", "nombre": "Miguel Vives Álvarez", "telefono": "634422116"}, {"codigo": "BC417", "indicativo": "BC-53", "nombre": "Francisco Bolet Carrillo", "telefono": "660604128"}, {"codigo": "BC420", "indicativo": "BC-55", "nombre": "Felix J. Gómez Torrecillas", "telefono": "606024484"}, {"codigo": "BC123", "indicativo": "BC-12", "nombre": "Juan Luís Conesa Laurero", "telefono": "633383481"}, {"codigo": "BC225", "indicativo": "BC-14", "nombre": "Antón Zapata Cervantes", "telefono": "660373058"}]}, {"nombre": "Bomberos", "items": [{"codigo": "B103", "indicativo": "", "nombre": "José Antonio Martín Ruíz", "telefono": "661019221"}, {"codigo": "B202", "indicativo": "", "nombre": "Juan Sánchez Muiños", "telefono": "699214270"}, {"codigo": "B206", "indicativo": "", "nombre": "Fco. Guerao Navarro", "telefono": "619545853"}, {"codigo": "B210", "indicativo": "", "nombre": "José Pardo Fernández", "telefono": "699612688"}, {"codigo": "B211", "indicativo": "", "nombre": "Ginés Cervantes Bernal", "telefono": "686906339"}, {"codigo": "B212", "indicativo": "", "nombre": "Joaquín Martínez Gómez (Joaquinico)", "telefono": "625794880"}, {"codigo": "B213", "indicativo": "", "nombre": "Rosendo Gómez Pérez", "telefono": "699942123"}, {"codigo": "B214", "indicativo": "", "nombre": "Hilario Montoro López", "telefono": "622536989"}, {"codigo": "B216", "indicativo": "", "nombre": "Francisco José Martínez Rivero", "telefono": "670222219"}, {"codigo": "B222", "indicativo": "", "nombre": "Juan Carlos de Juan García", "telefono": "630388826"}, {"codigo": "B306", "indicativo": "", "nombre": "Alfredo Martínez Mayor", "telefono": "637744559"}, {"codigo": "B307", "indicativo": "", "nombre": "Juan Carlos Cos Carrique", "telefono": "607612735"}, {"codigo": "B308", "indicativo": "", "nombre": "José A. Segura Fernández", "telefono": "649986740"}, {"codigo": "B310", "indicativo": "", "nombre": "Alejandro Almagro Marcos (Aco)", "telefono": "622343002"}, {"codigo": "B311", "indicativo": "", "nombre": "Juan A. Martínez Catalán (Juano)", "telefono": "660295086"}, {"codigo": "B313", "indicativo": "", "nombre": "Luis E. Martínez Rivero", "telefono": "607483828"}, {"codigo": "B314", "indicativo": "", "nombre": "Juan J. Martínez Albaladejo (Juanjo)", "telefono": "660419539"}, {"codigo": "B318", "indicativo": "", "nombre": "Rafael López Hernández", "telefono": "630515793"}, {"codigo": "B321", "indicativo": "", "nombre": "Joaquín J. Ruíz Zamora", "telefono": "619668899"}, {"codigo": "B402", "indicativo": "", "nombre": "Sebastián Gomila Ballesteros", "telefono": "661558265"}, {"codigo": "B403", "indicativo": "", "nombre": "Martín C. Toledo Soto", "telefono": "629650458"}, {"codigo": "B404", "indicativo": "", "nombre": "Pedro Calderón Campos", "telefono": "650577976"}, {"codigo": "B408", "indicativo": "", "nombre": "Rubén Soto Prades", "telefono": "618641522"}, {"codigo": "B409", "indicativo": "", "nombre": "Fco. José Balanza Murcia (Kiko)", "telefono": "626006925"}, {"codigo": "B410", "indicativo": "", "nombre": "Eustaquio D. Martínez Vera (Kiki)", "telefono": "687947520"}, {"codigo": "B411", "indicativo": "", "nombre": "Fco. Javier de Juan García (Paco de Juan)", "telefono": "687789439"}, {"codigo": "B413", "indicativo": "", "nombre": "Ángel María Muñoz Martínez", "telefono": "636404726"}, {"codigo": "B422", "indicativo": "", "nombre": "Luis Miguel Molina Saura (Luismi)", "telefono": "659976274"}, {"codigo": "B423", "indicativo": "", "nombre": "Alfonso Ros Mingo", "telefono": "656968259"}, {"codigo": "B502", "indicativo": "", "nombre": "Julio Ibañez Marín", "telefono": "638555177"}, {"codigo": "B503", "indicativo": "", "nombre": "José Nicolás Espín", "telefono": "630883556"}, {"codigo": "B504", "indicativo": "", "nombre": "José María Antolinos Madrid", "telefono": "636526853"}, {"codigo": "B505", "indicativo": "", "nombre": "Jacob José Martínez Collados", "telefono": "616496387"}, {"codigo": "B506", "indicativo": "", "nombre": "Jorge Hernández Ibañez", "telefono": "699084022"}, {"codigo": "B508", "indicativo": "", "nombre": "Isidoro Javier Balanza Murcia", "telefono": "696300448"}, {"codigo": "B509", "indicativo": "", "nombre": "Francisco J. Conte Alarcón", "telefono": "633489056"}, {"codigo": "B511", "indicativo": "", "nombre": "David Céspedez Díaz", "telefono": "699698027"}, {"codigo": "B512", "indicativo": "", "nombre": "Guillermo Morales González (Willy)", "telefono": "627042957"}, {"codigo": "B513", "indicativo": "", "nombre": "Alberto Rodríguez Herreros", "telefono": "637351419"}, {"codigo": "B514", "indicativo": "", "nombre": "Jacobo Vidal Torrano (Yaco)", "telefono": "660783575"}, {"codigo": "B515", "indicativo": "", "nombre": "Juan Manuel Céspedez Diaz", "telefono": "675221512"}, {"codigo": "B516", "indicativo": "", "nombre": "Eduardo Jiménez Calero", "telefono": "620524929"}, {"codigo": "B601", "indicativo": "", "nombre": "Sergio Martínez Miñarro", "telefono": "600893446"}, {"codigo": "B602", "indicativo": "", "nombre": "Francisco Antonio Pérez Robles", "telefono": "676795477"}, {"codigo": "B603", "indicativo": "", "nombre": "Guillermo Ros Albacete", "telefono": "600214058"}, {"codigo": "B604", "indicativo": "", "nombre": "Ignacio Inglés Hurtado", "telefono": "638517727"}, {"codigo": "B605", "indicativo": "", "nombre": "Shindo Salvo Celada", "telefono": "660548116"}, {"codigo": "B606", "indicativo": "", "nombre": "Mario González Martínez", "telefono": "681217319"}, {"codigo": "B607", "indicativo": "", "nombre": "Jesús Albaladejo Soler", "telefono": "680438062"}, {"codigo": "B608", "indicativo": "", "nombre": "Nestor Martínez Díaz", "telefono": "613560050"}, {"codigo": "B609", "indicativo": "", "nombre": "Guillermo Moreno Parra", "telefono": "618576421"}, {"codigo": "B610", "indicativo": "", "nombre": "Antonio Martínez Cervantes", "telefono": "655897138"}, {"codigo": "B611", "indicativo": "", "nombre": "Álvaro Ros Caballero", "telefono": "667979463"}, {"codigo": "B612", "indicativo": "", "nombre": "Cristian Pérez Vizcaino", "telefono": "638706501"}, {"codigo": "B613", "indicativo": "", "nombre": "Esteban Tomás Buendía Guillamón", "telefono": "679943925"}, {"codigo": "B614", "indicativo": "", "nombre": "David Ballester Marín", "telefono": "608581885"}, {"codigo": "B615", "indicativo": "", "nombre": "Alberto Sánchez Lozano", "telefono": "600779304"}, {"codigo": "B616", "indicativo": "", "nombre": "Guillermo Pividal Blanco", "telefono": "622592567"}, {"codigo": "B617", "indicativo": "", "nombre": "Pablo Zamora Rubio", "telefono": "669590437"}, {"codigo": "B618", "indicativo": "", "nombre": "Isabel Capel Serrano", "telefono": "637731777"}, {"codigo": "B619", "indicativo": "", "nombre": "Juan Benito Palazón González", "telefono": "636950579"}, {"codigo": "B620", "indicativo": "", "nombre": "Pedro Manuel Mellinas Martínez", "telefono": "679151730"}, {"codigo": "B621", "indicativo": "", "nombre": "Joaquín Guardiola Miñano", "telefono": "606612083"}, {"codigo": "B622", "indicativo": "", "nombre": "Antonio Robles López", "telefono": "600528554"}, {"codigo": "B623", "indicativo": "", "nombre": "Juan Ángel García Laurero", "telefono": "680175598"}, {"codigo": "B624", "indicativo": "", "nombre": "José María Solano Celdrán", "telefono": "693922837"}, {"codigo": "B625", "indicativo": "", "nombre": "Juan Jesús Tobal Mínguez", "telefono": "628845610"}, {"codigo": "B626", "indicativo": "", "nombre": "Francisco Javier Soto Gazquez", "telefono": "618534988"}, {"codigo": "B627", "indicativo": "", "nombre": "Juan Antonio Romero Martínez", "telefono": "699007004"}]}, {"nombre": "2ª Actividad", "items": []}, {"nombre": "Oficina", "items": []}];
 const KEY='lista-bomberos-v1';
+const AG_FRESH=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=1;const nid=()=>'k'+(uid++)+Date.now().toString(36);
@@ -214,7 +219,7 @@ if(!Array.isArray(st))st=fresh();
 try{if(!localStorage.getItem('lb-mig-sinb')){st.forEach(g=>g.items.forEach(p=>{if(/^B-/i.test(p.indicativo||''))p.indicativo=''}));localStorage.setItem('lb-mig-sinb','1');localStorage.setItem(KEY,JSON.stringify(st))}}catch(e){}
 try{if(!localStorage.getItem('lb-mig-ruben')){st.forEach(g=>g.items.forEach(p=>{if(/rub[eé]n soto/i.test(p.nombre||'')||p.codigo==='B408')p.telefono='618641522'}));localStorage.setItem('lb-mig-ruben','1');localStorage.setItem(KEY,JSON.stringify(st))}}catch(e){}
 [['lb-mig-2act','2ª Actividad'],['lb-mig-ofi','Oficina']].forEach(([k,n])=>{try{if(!localStorage.getItem(k)){if(!st.some(g=>g.nombre===n))st.push({id:nid(),nombre:n,items:[]});localStorage.setItem(k,'1');localStorage.setItem(KEY,JSON.stringify(st))}}catch(e){}});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}agPush()};
 const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>30)hist.shift();$('#undo').disabled=false};
 const digits=t=>String(t).replace(/\D/g,'');
 const intl=t=>{let d=digits(t);if(d.startsWith('00'))d=d.slice(2);return d.length===9?'34'+d:d};
@@ -222,7 +227,7 @@ const fmt=t=>{const d=digits(t);return d.length===9?d.replace(/(\d{3})(\d{3})(\d
 const IC_TEL='<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 const IC_WA='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.8.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 const ink=c=>{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return'#1b1516';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.55?'#1b1516':'#fff'};
-const card=(p,drag,grp)=>{const c=jubCol;return `<li data-id="${esc(p.id)}"${p.jubilado?` class="jub" style="background:${esc(c)};border-color:${esc(c)};color:${ink(c)}"`:''} data-s="${esc((p.nombre+(p.jubilado?' jubilado':'')+' '+p.codigo+' '+p.indicativo+' '+digits(p.telefono)+(p.turno?' turno '+p.turno:'')).toLowerCase())}"><div class="lc"><span class="tl${p.turno?'':' none'}"${p.turno?` aria-label="Turno ${esc(p.turno)}"`:''}>${esc(p.turno||'')}</span>${drag?'<button class="grip" aria-label="Mover">⠿</button>':''}</div><div class="info" data-ed="${esc(p.id)}"><div class="nm">${esc(p.nombre)}</div><div class="cd"><b>${esc(p.codigo)}</b>${p.indicativo?' · <b class="ind">'+esc(p.indicativo)+'</b>':''}${grp?' · '+esc(grp):''} · ${esc(fmt(p.telefono))}</div></div><div class="act"><a class="tel" href="tel:+${esc(intl(p.telefono))}" target="_top" data-call="${esc(p.id)}" aria-label="Llamar a ${esc(p.nombre)}">${IC_TEL}</a><a class="wa" href="https://wa.me/${esc(intl(p.telefono))}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(p.nombre)}">${IC_WA}</a></div></li>`};
+const card=(p,drag,grp,ph3)=>{const c=jubCol;return `<li data-id="${esc(p.id)}"${p.jubilado?` class="jub" style="background:${esc(c)};border-color:${esc(c)};color:${ink(c)}"`:''} data-s="${esc((p.nombre+' '+(p.apodo||'')+(p.jubilado?' jubilado':'')+' '+p.codigo+' '+p.indicativo+' '+digits(p.telefono)+(p.turno?' turno '+p.turno:'')).toLowerCase())}"><div class="lc"><span class="tl${p.turno?'':' none'}"${p.turno?` aria-label="Turno ${esc(p.turno)}"`:''}>${esc(p.turno||'')}</span>${drag?'<button class="grip" aria-label="Mover">⠿</button>':''}</div><div class="info" data-ed="${esc(p.id)}"><div class="nm">${esc(p.nombre)}</div><div class="cd"><b>${esc(p.codigo)}</b>${p.indicativo?' · <b class="ind">'+esc(p.indicativo)+'</b>':''}${p.apodo?' · <b class="ind apo">'+esc(p.apodo)+'</b>':''}${grp?' · '+esc(grp):''}${ph3?'':' · <span class="phn">'+esc(fmt(p.telefono))+'</span>'}</div>${ph3?'<div class="cd">'+esc(fmt(p.telefono))+'</div>':''}</div><div class="act"><a class="tel" href="tel:+${esc(intl(p.telefono))}" target="_top" data-call="${esc(p.id)}" aria-label="Llamar a ${esc(p.nombre)}">${IC_TEL}</a><a class="wa" href="https://wa.me/${esc(intl(p.telefono))}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(p.nombre)}">${IC_WA}</a></div></li>`};
 let jubCol='#ffe08a';try{const v=localStorage.getItem('lb-jubcolor');if(/^#[0-9a-f]{6}$/i.test(v))jubCol=v}catch(e){}
 const EMB=window.parent!==window;let left=false,callT=0;
 addEventListener('blur',()=>{left=true});document.addEventListener('visibilitychange',()=>{if(document.hidden)left=true});
@@ -232,16 +237,22 @@ const saveOpen=()=>{try{localStorage.setItem('lb-open',JSON.stringify([...openS]
 const cls=k=>openS.has(k)?'':' class="closed"';
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const tog=(k,t,n)=>`<button class="tog" data-k="${esc(k)}" aria-expanded="${openS.has(k)}"><h2>${esc(t)}</h2><small>${n}</small>${CHEV}</button>`;
-const allBtn=()=>{const v=document.querySelector('#list:not(.hide),#turnos:not(.hide)');const b=$('#allTog'),bt=$('#allTogT'),inT=!!v&&v.id==='turnos',txt=v&&v.querySelector('section.closed')?'Abrir todos':'Cerrar todos';b.parentElement.classList.toggle('hide',inT);if(bt)bt.textContent=txt;if(!v||inT){b.classList.add('hide');return}b.classList.remove('hide');b.textContent=txt};
+let locked=true;try{locked=localStorage.getItem('lb-lock')!=='0'}catch(e){}
+const LK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/></svg>',LK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 9.6-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+const paintLock=()=>{const b=$('#lock');b.innerHTML=(locked?LK_ON:LK_OFF)+'<span>'+(locked?'Bloqueado':'Mover activado')+'</span>';b.setAttribute('aria-pressed',String(locked));b.title=locked?'Pulsa para poder mover contactos':'Pulsa para bloquear el movimiento';document.querySelector('main').classList.toggle('locked',locked)};
+$('#lock').addEventListener('click',()=>{locked=!locked;try{localStorage.setItem('lb-lock',locked?'1':'0')}catch(e){}paintLock();filter()});
+paintLock();
+const allBtn=()=>{{const lk=$('#lock');if(lk)lk.classList.toggle('hide',$('#list').classList.contains('hide'));const tt=$('#totT');if(tt)tt.classList.toggle('hide',$('#turnos').classList.contains('hide'))}const v=document.querySelector('#list:not(.hide),#turnos:not(.hide)');const b=$('#allTog'),bt=$('#allTogT'),inT=!!v&&v.id==='turnos',txt=v&&v.querySelector('section.closed')?'Abrir todos':'Cerrar todos';b.parentElement.classList.toggle('hide',!v);if(bt)bt.textContent=txt;if(!v){b.classList.add('hide');return}b.classList.remove('hide');b.textContent=txt};
 let sorts=[];
 function render(){
   sorts.forEach(s=>s.destroy());sorts=[];
-  const tc=t=>{const its=st.flatMap(g=>g.items.map(p=>({p,g}))).filter(x=>!x.p.jubilado&&(x.p.turno||'')===t);return `<section${cls('t:'+t)}><div class="sh">${tog('t:'+t,t?'Turno '+t:'Sin turno',its.length)}</div><ul>${its.map(x=>card(x.p,0,x.g.nombre)).join('')}</ul></section>`};
+  const tc=t=>{const its=st.flatMap(g=>g.items.map(p=>({p,g}))).filter(x=>!x.p.jubilado&&(x.p.turno||'')===t);return `<section${cls('t:'+t)}><div class="sh">${tog('t:'+t,t?'Turno '+t:'Sin turno',its.length)}</div><ul>${its.map(x=>card(x.p,0,x.g.nombre,1)).join('')}</ul></section>`};
   const tn=t=>st.reduce((n,g)=>n+g.items.filter(p=>!p.jubilado&&(p.turno||'')===t).length,0),tt=['A','B','C','D','E'].map(t=>[t,tn(t)]);
   $('#turnos').innerHTML=`<div class="tsum"><div class="tsr"><b>Total turnos A–E: ${tt.reduce((n,x)=>n+x[1],0)}</b><button class="ren" id="allTogT" type="button">Abrir todos</button></div><small>${tt.map(x=>x[0]+' '+x[1]).join(' · ')}</small></div>`+['A','B','C','D','E',''].map(tc).join('');
+  $('#totT').innerHTML=`<b>Total turnos A–E: ${tt.reduce((n,x)=>n+x[1],0)} contactos</b><small>${tt.map(x=>x[0]+' '+x[1]).join(' · ')}</small>`;
   $('#list').innerHTML=st.map(g=>`<section data-g="${esc(g.id)}"${cls('g:'+g.id)}><div class="sh">${tog('g:'+g.id,g.nombre,g.items.filter(p=>!p.jubilado).length)}<button class="ren" data-ren="${esc(g.id)}" aria-label="Renombrar grupo">Renombrar</button></div><ul data-g="${esc(g.id)}">${g.items.filter(p=>!p.jubilado).map(p=>card(p,1)).join('')}</ul></section>`).join('');
   const jb=st.flatMap(g=>g.items.filter(p=>p.jubilado).map(p=>({p,g})));
-  $('#jub').innerHTML=`<section><div class="sh"><h2>Jubilados</h2><small>${jb.length}</small></div><ul>${jb.map(x=>card(x.p,0,x.g.nombre)).join('')}</ul></section>`+(jb.length?'':'<p class="empty">Todavía no hay jubilados. Para añadir uno, toca su nombre y marca «Jubilado».</p>');
+  $('#jub').innerHTML=`<section><div class="sh"><h2>Jubilados</h2><small>${jb.length}</small></div><ul>${jb.map(x=>card(x.p,0,x.g.nombre,1)).join('')}</ul></section>`+(jb.length?'':'<p class="empty">Todavía no hay jubilados. Para añadir uno, toca su nombre y marca «Jubilado».</p>');
   $('#count').textContent=st.reduce((n,g)=>n+g.items.length,0)+' contactos';
   if(window.Sortable)document.querySelectorAll('#list ul').forEach(ul=>sorts.push(new Sortable(ul,{group:'p',handle:'.grip',animation:150,ghostClass:'ghost',chosenClass:'chosen',delay:0,onStart:snap,onEnd:sync})));
   filter();allBtn();
@@ -256,7 +267,7 @@ function filter(){
   const q=$('#q').value.trim().toLowerCase();let any=0;$('main').classList.toggle('searching',!!q);
   document.querySelectorAll('main section').forEach(s=>{let n=0;s.querySelectorAll('li').forEach(li=>{const ds=li.dataset.s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),qq=q.normalize('NFD').replace(/[\u0300-\u036f]/g,''),ok=!q||ds.includes(qq)||ds.includes(qq.replace(/\s/g,''));li.classList.toggle('hide',!ok);n+=ok});s.classList.toggle('hide',!!q&&!n);any+=n});
   $('#none').classList.toggle('hide',any>0);
-  sorts.forEach(s=>s.option('disabled',!!q));
+  sorts.forEach(s=>s.option('disabled',!!q||locked));
 }
 let editing=null;
 const find=id=>{for(const g of st){const p=g.items.find(x=>x.id===id);if(p)return[g,p]}return[]};
@@ -264,7 +275,7 @@ function openEd(id){
   const[g,p]=id?find(id):[st[st.length-1],{nombre:'',codigo:'',indicativo:'',telefono:''}];
   editing=id;
   $('#ftitle').textContent=id?'Editar contacto':'Nuevo contacto';
-  $('#fn').value=p.nombre;$('#fc').value=p.codigo;$('#fi').value=p.indicativo;$('#ft').value=p.telefono;
+  $('#fn').value=p.nombre;$('#fa').value=p.apodo||'';$('#fc').value=p.codigo;$('#fi').value=p.indicativo;$('#ft').value=p.telefono;
   $('#fg').innerHTML=st.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');$('#fg').value=g.id;
   $('#fj').checked=!!p.jubilado;$('#fcol').value=jubCol;$('#fcolw').classList.toggle('hide',!p.jubilado);
   document.querySelector(`[name=turno][value="${p.turno||''}"]`).checked=true;
@@ -275,7 +286,7 @@ $('#f').addEventListener('submit',e=>{
   e.preventDefault();
   if(!$('#fn').value.trim()||!digits($('#ft').value))return;
   snap();
-  const v={nombre:$('#fn').value.trim(),codigo:$('#fc').value.trim(),indicativo:$('#fi').value.trim(),telefono:$('#ft').value.trim(),jubilado:$('#fj').checked,turno:(document.querySelector('[name=turno]:checked')||{}).value||''};
+  const v={nombre:$('#fn').value.trim(),apodo:$('#fa').value.trim(),codigo:$('#fc').value.trim(),indicativo:$('#fi').value.trim(),telefono:$('#ft').value.trim(),jubilado:$('#fj').checked,turno:(document.querySelector('[name=turno]:checked')||{}).value||''};
   if($('#fj').checked){jubCol=$('#fcol').value;try{localStorage.setItem('lb-jubcolor',jubCol)}catch(e){}}
   const tg=st.find(x=>x.id===$('#fg').value);
   if(editing){const[g,p]=find(editing);Object.assign(p,v);if(g!==tg){g.items.splice(g.items.indexOf(p),1);tg.items.push(p)}}
@@ -305,7 +316,7 @@ $('#undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());save();
 const msg=t=>{$('#msg').textContent=t};
 $('#more').onclick=()=>{$('#bk').value=JSON.stringify({jubColor:jubCol,grupos:st.map(g=>({nombre:g.nombre,items:g.items.map(({id,...p})=>p)}))});msg('');$('#rs').dataset.sure='';$('#rs').textContent='Restaurar original';$('#dm').showModal()};
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#bk').value);msg('Copiado.')}catch(e){$('#bk').select();msg('Selecciona el texto y cópialo a mano.')}};
-$('#ld').onclick=()=>{try{let d=JSON.parse($('#bk').value);if(d&&!Array.isArray(d)&&Array.isArray(d.grupos)){if(/^#[0-9a-f]{6}$/i.test(d.jubColor||'')){jubCol=d.jubColor;try{localStorage.setItem('lb-jubcolor',jubCol)}catch(e){}}d=d.grupos}if(!Array.isArray(d))throw 0;snap();st=d.map(g=>({id:nid(),nombre:String(g.nombre),items:(g.items||[]).map(p=>({nombre:String(p.nombre||''),codigo:String(p.codigo||''),indicativo:String(p.indicativo||''),telefono:String(p.telefono||''),jubilado:!!p.jubilado,turno:['A','B','C','D','E'].includes(p.turno)?p.turno:'',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#ffe08a',id:nid()}))}));save();render();msg('Lista cargada.')}catch(e){msg('Ese texto no es una copia válida.')}};
+$('#ld').onclick=()=>{try{let d=JSON.parse($('#bk').value);if(d&&!Array.isArray(d)&&Array.isArray(d.grupos)){if(/^#[0-9a-f]{6}$/i.test(d.jubColor||'')){jubCol=d.jubColor;try{localStorage.setItem('lb-jubcolor',jubCol)}catch(e){}}d=d.grupos}if(!Array.isArray(d))throw 0;snap();st=d.map(g=>({id:nid(),nombre:String(g.nombre),items:(g.items||[]).map(p=>({nombre:String(p.nombre||''),codigo:String(p.codigo||''),indicativo:String(p.indicativo||''),telefono:String(p.telefono||''),apodo:String(p.apodo||''),jubilado:!!p.jubilado,turno:['A','B','C','D','E'].includes(p.turno)?p.turno:'',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#ffe08a',id:nid()}))}));save();render();msg('Lista cargada.')}catch(e){msg('Ese texto no es una copia válida.')}};
 $('#addg').onclick=()=>{snap();st.push({id:nid(),nombre:'Nuevo grupo',items:[]});save();render();$('#dm').close();window.scrollTo(0,document.body.scrollHeight)};
 $('#rs').onclick=()=>{if($('#rs').dataset.sure!=='1'){$('#rs').dataset.sure='1';$('#rs').textContent='¿Seguro? Pulsa otra vez';return}snap();st=fresh();save();render();$('#dm').close()};
 const SUN='<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>';
@@ -318,8 +329,9 @@ setTh(saved||cur());
 new MutationObserver(()=>{if(saved&&root.dataset.theme!==saved)root.dataset.theme=saved}).observe(root,{attributes:true,attributeFilter:['data-theme']});
 addEventListener('message',e=>{if(e.source!==window.parent||e.source===window||e.origin!==location.origin)return;const t=e.data&&e.data.lbTheme;if(!t)return;
   root.dataset.embed='1';const m={'--bg':t.bg,'--card':t.card,'--ink':t.ink,'--mut':t.mut,'--line':t.line,'--tab':t.tab,'--e-navy':t.navy||'#0d1442','--e-navy2':t.navy2||'#1d2a7a','--e-gold':t.gold||'#f4c900','--e-goldink':t.goldink||'#1a1500','--e-font':t.font||'Inter,system-ui,sans-serif'};
+  let th=t.theme==='light'?'light':'dark';if(/^#[0-9a-f]{6}$/i.test(t.own||'')){const c=t.own,n=parseInt(c.slice(1),16),lt=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255>.55;th=lt?'light':'dark';Object.assign(m,{'--bg':c,'--card':lt?'#ffffff':`color-mix(in srgb,${c} 86%,#fff)`,'--ink':lt?'#12151a':'#eef0f3','--mut':lt?'#667085':'#a3acbb','--line':`color-mix(in srgb,${c} ${lt?84:75}%,${lt?'#000':'#fff'})`,'--tab':`color-mix(in srgb,${c} ${lt?92:85}%,${lt?'#000':'#fff'})`})}
   for(const k in m){if(m[k])root.style.setProperty(k,m[k]);else root.style.removeProperty(k)}
-  const th=t.theme==='light'?'light':'dark';saved=th;root.dataset.theme=th;root.style.colorScheme=th});
+  saved=th;root.dataset.theme=th;root.style.colorScheme=th});
 $('#theme').onclick=()=>{saved=cur()==='dark'?'light':'dark';setTh(saved)};
 // ---- Foto de la lista ----
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
@@ -422,6 +434,57 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{show(b.dataset
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
 render();
+// ---- Sincronización entre dispositivos (a través de la app de Nómina) ----
+const AGE=window.parent!==window;
+let agVer=0,agDirty=false,agT=null,agBusy=false,agAsk=false;
+try{agVer=+localStorage.getItem('lb-sync-ver')||0;agDirty=localStorage.getItem('lb-sync-dirty')==='1'}catch(e){}
+const agFlags=()=>{try{localStorage.setItem('lb-sync-ver',String(agVer));localStorage.setItem('lb-sync-dirty',agDirty?'1':'0')}catch(e){}};
+const agRpc=msg=>new Promise(res=>{if(!AGE)return res(null);const id='ag'+Math.random().toString(36).slice(2);const t=setTimeout(()=>{removeEventListener('message',h);res(null)},12000);function h(e){if(e.source!==parent||!e.data||e.data.agId!==id)return;removeEventListener('message',h);clearTimeout(t);res(e.data)}addEventListener('message',h);try{parent.postMessage(Object.assign({agReq:id},msg),location.origin)}catch(x){clearTimeout(t);res(null)}});
+const agJson=()=>JSON.stringify({st,jubCol});
+function agPush(){if(!AGE)return;agDirty=true;agFlags();clearTimeout(agT);agT=setTimeout(agDo,800)}
+async function agDo(){
+  clearTimeout(agT);agT=null;if(agBusy){agT=setTimeout(agDo,500);return}
+  agBusy=true;const j=agJson();const r=await agRpc({put:1,json:j,base:agVer});
+  if(r&&r.ok){agVer=r.version;agDirty=agJson()!==j}
+  else if(r&&r.conflict){agBusy=false;if(agVer===0&&r.json){if(!agAsk){agAsk=true;agChoose(r.json,r.version)}return}agVer=r.version;agFlags();return agDo()}
+  agFlags();agBusy=false;
+}
+function agAdopt(j,v){try{const d=JSON.parse(j);if(!d||!Array.isArray(d.st))return;
+  try{localStorage.setItem('lista-bomberos-anterior',JSON.stringify(st))}catch(e){}
+  st=d.st;if(/^#[0-9a-f]{6}$/i.test(d.jubCol||'')){jubCol=d.jubCol;try{localStorage.setItem('lb-jubcolor',jubCol)}catch(e){}}
+  agVer=v;agDirty=false;agFlags();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  hist=[];$('#undo').disabled=true;render()}catch(e){}}
+const agCount=x=>x.reduce((n,g)=>n+((g&&g.items)||[]).length,0);
+function agChoose(j,v){
+  let rem=[];try{rem=JSON.parse(j).st||[]}catch(e){}
+  const dg=document.createElement('dialog');
+  dg.innerHTML=`<form method="dialog"><h2>Sincronizar agenda</h2><p class="cd" style="margin:0">Hay una agenda guardada desde otro dispositivo y es distinta de la de este. ¿Cuál quieres usar en todos tus dispositivos?</p><div class="btns" style="flex-direction:column;align-items:stretch"><button type="button" class="b pri" data-a="r" style="margin-left:0">Usar la guardada (${agCount(rem)} contactos)</button><button type="button" class="b" data-a="l">Usar la de este dispositivo (${agCount(st)} contactos)</button></div></form>`;
+  dg.addEventListener('cancel',e=>e.preventDefault());
+  dg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='r')agAdopt(j,v);else{agVer=v;agFlags();agDo()}
+    agAsk=false;dg.close();dg.remove()});
+  document.body.appendChild(dg);dg.showModal();
+}
+async function agPull(){
+  if(!AGE||agBusy||agT||document.hidden||agAsk)return;
+  if(agDirty&&agVer>0)return agDo();
+  if([...document.querySelectorAll('dialog')].some(d=>d.open))return;
+  const r=await agRpc({get:1,v:agVer});
+  if(!r||r.same||r.nodb||r.err)return;
+  if(!r.json)return agDo();
+  if(agVer===0){
+    if(AG_FRESH){agAdopt(r.json,r.version);return}
+    if(r.json===agJson()){agVer=r.version;agDirty=false;agFlags();return}
+    agAsk=true;agChoose(r.json,r.version);return}
+  if(agDirty||agT||agBusy)return;
+  agAdopt(r.json,r.version);
+}
+addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
+  if(typeof d.agQ==='string'){$('#q').value=d.agQ;$('#q').dispatchEvent(new Event('input'))}
+  if(['add','undo','foto','more'].includes(d.agCmd)){const b=$('#'+d.agCmd);if(b&&!b.disabled)b.click()}});
+if(AGE){const tellUndo=()=>{try{parent.postMessage({agUndo:$('#undo').disabled},location.origin)}catch(e){}};new MutationObserver(tellUndo).observe($('#undo'),{attributes:true,attributeFilter:['disabled']});tellUndo()}
+if(AGE){const tellM=()=>{try{parent.postMessage({agModal:[...document.querySelectorAll('dialog')].some(d=>d.open)},location.origin)}catch(e){}};new MutationObserver(tellM).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open'],childList:true})}
+if(AGE){setTimeout(agPull,800);setInterval(agPull,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)agPull()})}
 }
 </script>
 </body>
