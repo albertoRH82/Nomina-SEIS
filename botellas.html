@@ -100,7 +100,7 @@ header p{margin:4px 0 0;opacity:.9}
 .sync.warn{color:light-dark(#b54708,#fdb022)}
 body.emb main{padding-bottom:110px}
 #exp{background:var(--red);color:#fff;border-color:var(--red)}
-#clr{color:var(--redink)}
+#clr{background:var(--red);color:#fff;border-color:var(--red)}
 #msg{font-size:14px;color:var(--mute);width:100%;margin:0}
 #msg:empty{display:none}
 </style>
@@ -126,6 +126,9 @@ section.g{margin-top:24px}
 .gh i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .gh small{color:var(--mute)}
 .gh button{min-height:36px;font-size:14px;margin-left:auto}
+.gh[data-tg]{cursor:pointer;user-select:none}.gh .chv{flex:none;transition:transform .2s;transform:rotate(-90deg);color:var(--mute)}section.g.open .chv{transform:none}.scroll[hidden]{display:none}
+body.fold .note{display:none}
+section.g:not(.open) .gh button{display:none}section.g:not(.open) .gh{margin-bottom:0}body.emb.fold main{padding-bottom:0}body.fold{overflow:hidden}body.fold section.g:last-of-type{margin-bottom:0}
 table{width:100%;border-collapse:collapse}
 th{font:600 13px/1.2 Barlow,sans-serif;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:2px solid var(--ink)}
 td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -169,8 +172,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 </style>
 <dialog id="dlg">
   <div class="dlg">
-    <h2>Imagen para WhatsApp</h2>
-    <div class="opts">
+    <div class="opts" hidden style="display:none">
       <select id="eGroup" aria-label="Agrupar"><option value="v" selected>Agrupar por vehículo</option><option value="g">Agrupar por tipo de botella</option></select>
     </div>
     <div class="pv"><img id="pv" alt="Vista previa de la imagen exportada"></div>
@@ -248,15 +250,27 @@ function visible(g,r){
   return true;
 }
 
+const OPK='botellas-era-open';let OPEN={};try{OPEN=JSON.parse(localStorage.getItem(OPK)||'{}')||{}}catch(e){OPEN={}}
+const filtering=()=>!!($('#q').value.trim()||$('#fSit').value||$('#soloDatos').checked);
 function render(){
+  const fl=filtering();
   $('#app').innerHTML=S.groups.map(g=>{
     const rows=g.rows.filter(r=>visible(g,r));
-    return `<section class="g"><div class="gh"><i style="background:${esc(g.color)}"></i><h2>${esc(g.name)}</h2><small>${g.rows.length} botellas${rows.length!==g.rows.length?` · ${rows.length} visibles`:''}</small><button type="button" data-add="${esc(g.id)}">+ Añadir botella</button></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Nº</th>${F.map(f=>`<th>${f[1]}</th>`).join('')}</tr></thead><tbody>
+    const op=fl||!!OPEN[g.id];
+    return `<section class="g${op?' open':''}"><div class="gh" data-tg="${esc(g.id)}" role="button" tabindex="0" aria-expanded="${op}"><svg class="chv" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><i style="background:${esc(g.color)}"></i><h2>${esc(g.name)}</h2><small>${g.rows.length} botellas${rows.length!==g.rows.length?` · ${rows.length} visibles`:''}</small><button type="button" data-add="${esc(g.id)}">+ Añadir botella</button></div>
+    <div class="scroll"${op?'':' hidden'}><table class="stack"><thead><tr><th>Nº</th>${F.map(f=>`<th>${f[1]}</th>`).join('')}</tr></thead><tbody>
     ${rows.map(r=>`<tr data-g="${esc(g.id)}" data-n="${esc(r.n)}" tabindex="0" aria-label="Rellenar botella ${esc(r.n)}" class="${g.id==='r'?'red ':''}${isLow(r)?'low':''}"><td class="n">${esc(r.n)}</td>${F.map(([k,l])=>`<td class="${k==='p'?'p':''}" data-l="${l}"><span class="v${k==='p'&&vLow(r)?' vlow':''}">${esc(r[k]??'')}</span></td>`).join('')}</tr>`).join('')}
     </tbody></table></div></section>`}).join('')+`<p class="note">La presión por debajo del mínimo se marca en amarillo; por debajo de la mitad, en rojo.</p>`;
-  stats();
+  stats();fitFold();
 }
+function fitFold(){
+  const fold=!filtering()&&!S.groups.some(g=>OPEN[g.id]);
+  document.body.classList.toggle('fold',fold);
+  const de=document.documentElement;de.style.overflowY='';
+  if(fold)de.style.overflowY='hidden';
+}
+addEventListener('resize',()=>{try{fitFold()}catch(e){}});
+setInterval(()=>{try{if(document.body.classList.contains('fold')||document.documentElement.style.overflowY)fitFold()}catch(e){}},600);
 
 function sits(){const m=new Map();S.groups.forEach(g=>g.rows.forEach(r=>{const s=String(r.s??'').trim();if(s)m.set(s.toLowerCase(),s)}));return [...m.entries()].sort((a,b)=>a[1].localeCompare(b[1],'es',{numeric:true}))}
 function stats(){
@@ -291,10 +305,11 @@ function commit(){
   const y=scrollY;render();scrollTo(0,y);
 }
 $('#eS').addEventListener('input',()=>{const i=$('#eS'),a=i.selectionStart,b=i.selectionEnd,u=i.value.toUpperCase();if(u!==i.value){i.value=u;try{i.setSelectionRange(a,b)}catch(_){}}});
-$('#edF').addEventListener('submit',e=>{e.preventDefault();commit();$('#dEd').close();});
+const clearQ=()=>{if($('#q').value){$('#q').value='';const y=scrollY;render();scrollTo(0,y)}};
+$('#edF').addEventListener('submit',e=>{e.preventDefault();commit();$('#dEd').close();clearQ();});
 $('#edNext').addEventListener('click',()=>{
   commit();const rows=cur.g.rows,i=rows.indexOf(cur.r),nx=rows[i+1];
-  if(nx)openEd(cur.g.id,nx.n);else $('#dEd').close();
+  if(nx)openEd(cur.g.id,nx.n);else{$('#dEd').close();clearQ()}
 });
 $('#edNo').addEventListener('click',()=>$('#dEd').close());
 $('#dEd').addEventListener('close',()=>{if(window.parent!==window)try{parent.postMessage({btModal:0},location.origin)}catch(e){}});
@@ -310,7 +325,11 @@ $('#q').addEventListener('keydown',e=>{
   else $('#msg').textContent=`No hay ninguna botella con el nº ${+v}.`;
 });
 $('#app').addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tbody tr');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEd(tr.dataset.g,tr.dataset.n)}});
+function toggleG(h){const id=h.dataset.tg;OPEN[id]=!OPEN[id];try{localStorage.setItem(OPK,JSON.stringify(OPEN))}catch(e){}const y=scrollY;render();scrollTo(0,y)}
+$('#app').addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.gh[data-tg]');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleG(h)}});
 $('#app').addEventListener('click',e=>{
+  const ad=e.target.closest('[data-add]');
+  if(!ad){const h=e.target.closest('.gh[data-tg]');if(h&&!filtering()){toggleG(h);return}}
   const tr=e.target.closest('tbody tr');if(tr){openEd(tr.dataset.g,tr.dataset.n);return}
   const b=e.target.closest('[data-add]');if(!b)return;
   const g=S.groups.find(x=>x.id===b.dataset.add);
@@ -386,10 +405,10 @@ function drawTo(by){
     [...m.values()].sort((a,b)=>a.t.localeCompare(b.t,'es',{numeric:true})).forEach(s=>sections.push(s))}
   const W=1080,P=36,RH=46,HH=150,SH=60,CH=40;
   let cols=[['Nº',80,'n'],['Presión',130,'p'],[by==='v'?'Tipo':'Situación',260,'s'],['Espaldera',190,'e'],['Extintor polvo',170,'x'],['Extintor CO2',170,'c']];
-  cols=cols.filter(([,,k])=>k==='n'||(by==='v'&&k==='s')||items.some(({r})=>String(r[k]??'').trim()));
+  cols=cols.filter(([,,k])=>k==='n'||(by==='v'&&k==='s')||'pexc'.includes(k)||items.some(({r})=>String(r[k]??'').trim()));
   const tot=cols.reduce((a,c)=>a+c[1],0);cols=cols.map(c=>[c[0],Math.floor(c[1]*(W-2*P)/tot),c[2]]);
   const filt=$('#fSit').value||$('#q').value.trim();
-  $('#eInfo').textContent=`Salen solo las ${items.length} botellas con algún dato${filt?' que cumplen el filtro activo':''}; las vacías y las columnas sin ningún dato no aparecen.`;
+  $('#eInfo').textContent=`Salen solo las ${items.length} botellas con algún dato${filt?' que cumplen el filtro activo':''}; las vacías no aparecen. Presión, espaldera y extintores salen siempre, aunque no tengan datos.`;
   const H=HH+sections.reduce((a,s)=>a+SH+CH+s.it.length*RH+16,0)+(sections.length?60:180);
   const cv=document.createElement('canvas'),k=1;cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
@@ -438,7 +457,7 @@ function drawTo(by){
 }
 let cache={};
 function draw(){const by=$('#eGroup').value;if(!cache[by])cache[by]=drawTo(by);cache[by].then(r=>{if($('#eGroup').value===by){blob=r.b;$('#pv').src=r.u}})}
-function prep(){Object.values(cache).forEach(p=>p.then(r=>URL.revokeObjectURL(r.u)));cache={};draw();const o=$('#eGroup').value==='v'?'g':'v';setTimeout(()=>{if(!cache[o])cache[o]=drawTo(o)},60)}
+function prep(){Object.values(cache).forEach(p=>p.then(r=>URL.revokeObjectURL(r.u)));cache={};draw();}
 $('#exp').addEventListener('click',async()=>{try{await document.fonts.ready}catch(e){}prep();$('#dlg').showModal()});
 $('#eGroup').addEventListener('change',draw);
 $('#eClose').addEventListener('click',()=>$('#dlg').close());
@@ -446,11 +465,17 @@ const fname=()=>'botellas-'+today().replace(/\//g,'-')+'.png';
 $('#eShare').addEventListener('click',async()=>{
   if(!blob)return;
   try{const r=await rpc({dl:1,name:fname(),blob});if(!r||!r.ok)throw 0;$('#eMsg').textContent='Imagen descargada. Ya puedes adjuntarla en WhatsApp.'}
-  catch(e){$('#eMsg').textContent='No se descargó. Mantén pulsada la imagen para guardarla, o usa Copiar imagen.'}
+  catch(e){
+    try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();
+      $('#eMsg').textContent='Imagen guardada. Si no la ves en Descargas, mantén pulsada la imagen y elige guardar.'}
+    catch(e2){let w=null;try{w=open($('#pv').src,'_blank')}catch(e3){}
+      $('#eMsg').textContent=w?'He abierto la imagen en otra pestaña: mantén pulsada y elige guardar.':'No se descargó. Mantén pulsada la imagen para guardarla.'}}
 });
+function cpFb(src){try{var d=document.createElement("div");d.contentEditable="true";d.style.cssText="position:fixed;left:0;top:0;opacity:.01;pointer-events:none;z-index:-1";var im=document.createElement("img");im.src=src;d.appendChild(im);document.body.appendChild(d);var r=document.createRange();r.selectNodeContents(d);var sl=getSelection();sl.removeAllRanges();sl.addRange(r);var ok=document.execCommand("copy");sl.removeAllRanges();d.remove();return ok}catch(x){return false}}
 $('#eCopy').addEventListener('click',async()=>{
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('#eMsg').textContent='Imagen copiada. Pégala directamente en el chat de WhatsApp (WhatsApp Web o escritorio).'}
-  catch(e){$('#eMsg').textContent='Este navegador no deja copiar imágenes. Mantén pulsada la imagen para guardarla o compartirla.'}
+  catch(e){if(cpFb($('#pv').src)){$('#eMsg').textContent='Imagen copiada. Pégala directamente en el chat de WhatsApp.';return}let w=null;try{w=open($('#pv').src,'_blank')}catch(e3){}
+    $('#eMsg').textContent=w?'Este navegador no deja copiar. He abierto la imagen en otra pestaña: mantén pulsada para guardarla o compartirla.':'Este navegador no deja copiar imágenes. Mantén pulsada la imagen para guardarla o compartirla.'}
 });
 
 const SUN='<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>';
